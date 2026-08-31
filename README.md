@@ -2,344 +2,171 @@
 
 > **Open-source operating system for early-stage founders, startups, and innovation teams.**
 
-StartupOS is an open-source platform designed to help founders build, launch, manage, and scale startups from idea to execution.
+StartupOS is an open-source platform designed to help founders build, launch, manage, and scale startups from idea to execution. It replaces separate tools for ideas, tasks, roadmaps, and progress with one unified workspace.
 
-Our mission is to simplify the startup journey by providing modern tools, workflows, and infrastructure for founders and teams.
-
----
-
-# 🤔 Why StartupOS?
-
-Building a startup is hard.
-
-Founders juggle dozens of tools for:
-
-- Project Management
-- Team Collaboration
-- Hiring
-- Documentation
-- Investor Updates
-- Product Roadmaps
-- Customer Feedback
-- Fundraising
-
-StartupOS brings everything together into one unified platform.
+This contribution implements a functional MVP focused on the core founder workflow: **Idea → Plan → Execute → Measure**.
 
 ---
 
-# 🎯 Vision
-
-Build the world's leading open-source operating system for startups.
-
-A platform where founders can:
-
-- 💡 Validate Ideas
-- 🛠 Build Products
-- 👥 Manage Teams
-- 📈 Track Growth
-- 💰 Raise Capital
-- 🤝 Find Co-founders
-- 🌍 Connect with Communities
-- 🚀 Scale Businesses
+## What it is
+StartupOS MVP is a centralized company management workspace. It connects raw product validation with operational sprints, allowing founders to organize milestones and track overall business velocity in one unified application.
 
 ---
 
-# 🚀 Mission
-
-Empower founders to spend less time managing tools and more time building products that create impact.
-
-StartupOS provides the infrastructure to transform ideas into successful companies.
-
----
-
-# 🧩 Platform Modules
-
-## 💡 Idea Lab
-
-Capture and validate startup ideas.
-
-### Features
-
-- Idea Board
-- Market Research
-- Validation Checklist
-- Business Model Canvas
-- Problem Discovery
+## ✨ Current MVP Features
+* **🔑 Secure Authentication**: Traditional email/password authorization with JWT alongside full Google OAuth 2.0 Identity verification.
+* **📊 Operational Dashboard**: Real-time progress monitoring featuring custom interactive SVG charts and dynamically calculated health indexes.
+* **💡 Idea Lab**: A Kanban board mapping product status (`RAW` → `VALIDATING` → `VALIDATED` → `REJECTED`) complete with validation checklists and prioritization scores.
+* **📋 Task Boards**: An execution Kanban board (`BACKLOG` → `TODO` → `IN_PROGRESS` → `DONE`) linked to milestones, assignees, and calendar timelines.
+* **🗺 Milestones Roadmap**: A timeline board tracking milestones progress computed automatically from linked sprint tasks.
+* **🎨 White Minimalist Layout**: Responsive sidebars and navbar headers optimized for Desktop, Tablet, and Mobile viewport displays.
 
 ---
 
-## 📋 Project Management
+## 📸 Screenshots
 
-Plan and execute product development.
+### Branded Flat Logo
+![StartupOS Flat Logo](./docs/screenshots/logo.jpg)
 
-### Features
-
-- Task Management
-- Sprint Planning
-- Roadmaps
-- Milestones
-- Team Workspaces
+*(Walkthrough session recordings and UI screenshots are detailed in the [walkthrough guide](./walkthrough.md))*
 
 ---
 
-## 👥 Team Management
+## 🏗 Architecture
+Refer to the complete technical document inside [docs/architecture.md](./docs/architecture.md) for details on request lifecycles, database schemas, authorization guards, and custom Express error class handlers.
 
-Build and manage startup teams.
-
-### Features
-
-- Team Directory
-- Roles & Permissions
-- Hiring Pipeline
-- Performance Tracking
-- Team Collaboration
+```
+[Web Client (Vite + React)] ──(Axios HTTPS)──► [API Layer (Express Routes)] ──► [Controllers] ──► [Services] ──► [Mongoose Models] ──► [MongoDB Atlas]
+```
 
 ---
 
-## 📊 Startup Dashboard
-
-Monitor business performance.
-
-### Features
-
-- KPIs
-- Growth Metrics
-- Revenue Tracking
-- Customer Analytics
-- Product Analytics
+## 🛠 Tech Stack
+* **Frontend**: React.js (v19), TypeScript, Tailwind CSS v3, Redux Toolkit, React Router, Axios, Lucide React
+* **Backend**: Node.js, Express.js, TypeScript
+* **Database**: MongoDB, Mongoose
+* **Testing**: Vitest (Unit validation suite)
 
 ---
 
-## 💰 Fundraising Hub
+## 🚀 Getting Started
 
-Organize fundraising activities.
+### Prerequisites
+* Node.js (v18 or higher)
+* Active MongoDB Atlas cluster or local database instance running
 
-### Features
+### 1. Backend Setup
+```bash
+cd backend
+npm install
+# Set up your environment variables inside backend/.env
+npm run dev
+```
 
-- Investor CRM
-- Pitch Deck Management
-- Fundraising Tracker
-- Due Diligence Documents
-- Investment Pipeline
+### 2. Frontend Setup
+```bash
+cd frontend
+npm install
+# Set up your environment variables inside frontend/.env
+npm run dev
+```
 
----
-
-## 📢 Marketing Hub
-
-Manage product growth.
-
-### Features
-
-- Campaign Planner
-- Social Media Calendar
-- Email Campaigns
-- SEO Tracker
-- Growth Analytics
-
----
-
-## 🤝 Founder Network
-
-Connect with the startup ecosystem.
-
-### Features
-
-- Founder Profiles
-- Mentor Network
-- Startup Directory
-- Community Discussions
-- Networking Events
+### Database Seeding
+A seed script engine is available to populate local cluster environments with realistic mock workspaces, tasks, milestones, and ideas:
+```bash
+cd backend
+npm run dev
+npx ts-node-dev --transpile-only src/scripts/seed.ts
+```
 
 ---
 
-## 📚 Startup Knowledge Base
+## ⚙ Environment Variables
 
-Access startup resources.
+Create your own `.env` configuration files in both packages.
 
-### Features
+### Backend (`backend/.env`)
+```env
+PORT=5000
+MONGO_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/database
+JWT_SECRET=your_jwt_secret_key
+JWT_EXPIRES_IN=7d
+CLIENT_URL=http://localhost:5173
+GOOGLE_CLIENT_ID=your_google_client_id.apps.googleusercontent.com
+```
 
-- Playbooks
-- Templates
-- Legal Documents
-- Fundraising Guides
-- Product Frameworks
-
----
-
-# 🏗 Technology Stack
-
-## Frontend
-
-- React.js
-- TypeScript
-- Tailwind CSS
-- Redux Toolkit
-
-## Backend
-
-- Node.js
-- Express.js
-
-## Database
-
-- MongoDB
-- Mongoose
-
-## Authentication
-
-- JWT
-- OAuth 2.0
-
-## Storage
-
-- Cloudinary
-
-## Real-Time
-
-- Socket.IO
-
-## Infrastructure
-
-- Docker
-- GitHub Actions
-- Nginx
-
-## APIs
-
-- REST APIs
+### Frontend (`frontend/.env`)
+```env
+VITE_API_URL=http://localhost:5000/api/v1
+VITE_GOOGLE_CLIENT_ID=your_google_client_id.apps.googleusercontent.com
+```
 
 ---
 
-# 📂 Repository Structure
+## 🧪 Testing
+Automated testing is powered by **Vitest**:
 
+### Backend Tests
+```bash
+cd backend
+npm test
+```
+
+### Frontend Builds
+Verify production compiles:
+```bash
+cd frontend
+npm run build
+```
+
+---
+
+## 📁 Project Structure
 ```text
-startup-os
-│
-├── frontend/
-├── backend/
-├── docs/
-├── infrastructure/
-├── scripts/
-├── .github/
-├── README.md
-├── CONTRIBUTING.md
-├── LICENSE
-└── docker-compose.yml
+StartupOS/
+├── backend/                 # Express API server (Node, TS, MongoDB)
+├── frontend/                # Single Page Client App (React, TS, Vite)
+├── docs/                    # Architecture, API overview, & specifications
+└── README.md
 ```
 
 ---
 
-# 🚧 Current Development Areas
+## 🔌 API Overview
+Brief list of core routes (refer to [docs/api.md](./docs/api.md) for full specs):
 
-We're actively looking for contributors in:
-
-## 💻 Backend
-
-- Startup APIs
-- Team Management APIs
-- Investor APIs
-- Analytics APIs
-- Authentication
-
-## 🎨 Frontend
-
-- Founder Dashboard
-- Startup Workspace
-- Team Portal
-- Investor Hub
-- Analytics Dashboard
-
-## 📖 Documentation
-
-- Architecture
-- API Documentation
-- Setup Guide
-- Contributor Guide
-
-## ⚙ Infrastructure
-
-- Docker
-- CI/CD
-- Monitoring
-- Deployment
+* **Auth**:
+  * `POST /api/v1/auth/register` - Create email password account
+  * `POST /api/v1/auth/login` - Verify credentials
+  * `POST /api/v1/auth/google` - Verify Google Client Tokens
+* **Dashboard**:
+  * `GET /api/v1/startups/:startupId/dashboard` - Retrieve computed telemetry
+* **Workspaces**:
+  * `POST /api/v1/startups` - Create workspace
+  * `GET /api/v1/startups` - Fetch workspace lists
 
 ---
 
-# 🌱 Good First Issues
-
-Perfect for first-time contributors.
-
-- Documentation
-- UI Improvements
-- API Endpoints
-- Unit Tests
-- Bug Fixes
-
-Look for:
-
-- `good-first-issue`
-- `help-wanted`
-- `documentation`
+## 📚 Documentation
+Technical guides are kept inside the `docs/` folder:
+- [Software Requirements Specification (SRS)](./docs/SRS.md)
+- [Technical Architecture Details](./docs/architecture.md)
+- [REST API Endpoint References](./docs/api.md)
+- [Setup & Development Guide](./docs/development.md)
 
 ---
 
-# 🤝 Contributing
-
-We welcome:
-
-- Backend Engineers
-- Frontend Engineers
-- DevOps Engineers
-- Product Designers
-- UI/UX Designers
-- Technical Writers
-- Startup Founders
-- Community Builders
-
-Every contribution helps founders build better startups.
+## 🤝 Contributing
+Refer to [docs/development.md](./docs/development.md) for details on code styles and submission flows.
 
 ---
 
-# 🌎 Long-Term Vision
-
-StartupOS aims to become the open infrastructure layer for entrepreneurship.
-
-Imagine a world where:
-
-- Every founder can launch a startup without expensive software.
-- Teams collaborate seamlessly from a single platform.
-- Investors discover promising startups through transparent progress.
-- Communities, mentors, and founders collaborate openly.
-- Startup operations become standardized, accessible, and open source.
-
-This is the future we're building.
-
----
-
-# ❤️ Join the Mission
-
-If you're passionate about:
-
-- Open Source
-- Startups
-- Entrepreneurship
-- Product Development
-- Developer Tools
-- Building Products That Matter
-
-We'd love to build with you.
-
-⭐ Star the repository
-
-🐛 Report issues
-
-🚀 Submit a Pull Request
-
-🤝 Become a Founding Contributor
-
----
-
-## Built by the **BugBaar Global** Community.
-
-### **Empowering Founders. Accelerating Startups. Building the Future.**
-```
+## 🗺 Future Roadmap
+Future extensions to build out the full StartupOS vision include:
+- **👥 Team Management**: Co-founders directory, user permissions (Owner, Admin, Member, Viewer).
+- **💰 Fundraising Hub**: Investor pipeline tracker and cap table calculators.
+- **📢 Marketing Hub**: Launch planning calendars and Stripe telemetry.
+- **🤝 Founder Network**: Connect with co-founders and local startup communities.
+- **📚 Knowledge Base**: Document repositories and founder playbooks.
+- **📊 Advanced Analytics**: Integrations with telemetry APIs.
+- **💬 Real-time Collaboration**: In-app comments and notifications.
