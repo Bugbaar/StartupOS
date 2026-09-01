@@ -1,0 +1,14 @@
+{
+  "name": "startupos-backend",
+  "version": "1.0.0",
+  "description": "StartupOS - Backend API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": ["startup", "api", "express"],
+  "author": "BugBaar Global",
+  "license": "MIT",
+  "type": "commonjs"
+}
