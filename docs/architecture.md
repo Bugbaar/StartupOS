@@ -49,7 +49,7 @@ Every user action on the client flows through a structured, multi-layered pipeli
   * The frontend loads Google's async client library script, rendering a Google sign-in button.
   * Once authenticated, Google returns a secure ID Token credentials credential.
   * The frontend posts this token to the backend `/auth/google` route.
-  * The backend verifies the credential's signature against Google's Token Validation API (`https://oauth2.googleapis.com/tokeninfo`).
+  * The backend verifies the credential's signature, audience, and email verification status using official `google-auth-library` (`OAuth2Client.verifyIdToken`).
   * On validation, the user details are extracted to find or create an account, generating a native session JWT.
 
 ### Authorization (Role-Based Access Control):
@@ -115,7 +115,7 @@ The platform enforces a standardized envelope response schema for consistent err
     "token": "jwt_session_token_here",
     "user": {
       "id": "60d0fe4f5311236168a109ca",
-      "email": "uditpathak65@gmail.com"
+      "email": "founder@startupos.dev"
     }
   }
 }

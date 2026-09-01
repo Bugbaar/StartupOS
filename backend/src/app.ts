@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
 import dotenv from 'dotenv';
 import { errorHandler } from './middleware/error.middleware';
 import apiRouter from './routes';
@@ -7,6 +8,9 @@ import apiRouter from './routes';
 dotenv.config();
 
 const app = express();
+
+// Security Headers
+app.use(helmet());
 
 // Configure CORS
 const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
@@ -20,6 +24,7 @@ app.use(
 );
 
 app.use(express.json());
+
 
 // Routes
 app.use('/api/v1', apiRouter);

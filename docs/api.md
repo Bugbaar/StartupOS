@@ -43,7 +43,8 @@ All API requests must point to the base URL: `http://localhost:5000/api/v1`
     "lastName": "Doe"
   }
   ```
-- **Response status:** `211 Created`
+- **Response status:** `201 Created`
+
 
 ### 2. Login User
 - **Endpoint:** `POST /auth/login`

@@ -142,19 +142,18 @@ export const updateStartup = async (
     validateUpdateStartupInput(req.body);
     const { name, tagline, description, industry, stage, website, teamSize } = req.body;
 
+    const updateFields: Record<string, any> = {};
+    if (name !== undefined) updateFields.name = name;
+    if (tagline !== undefined) updateFields.tagline = tagline;
+    if (description !== undefined) updateFields.description = description;
+    if (industry !== undefined) updateFields.industry = industry;
+    if (stage !== undefined) updateFields.stage = stage;
+    if (website !== undefined) updateFields.website = website;
+    if (teamSize !== undefined) updateFields.teamSize = teamSize;
+
     const startup = await Startup.findByIdAndUpdate(
       id,
-      {
-        $set: {
-          name,
-          tagline,
-          description,
-          industry,
-          stage,
-          website,
-          teamSize,
-        },
-      },
+      { $set: updateFields },
       { new: true, runValidators: true }
     );
 

@@ -38,7 +38,7 @@ export const createIdea = async (
       createdBy: userId,
     });
 
-    res.status(211).json({
+    res.status(201).json({
       success: true,
       data: {
         idea,
@@ -143,21 +143,20 @@ export const updateIdea = async (
     validateUpdateIdeaInput(req.body);
     const { title, description, problem, targetCustomer, solution, status, priority, validationScore, validationNotes } = req.body;
 
+    const updateFields: Record<string, any> = {};
+    if (title !== undefined) updateFields.title = title;
+    if (description !== undefined) updateFields.description = description;
+    if (problem !== undefined) updateFields.problem = problem;
+    if (targetCustomer !== undefined) updateFields.targetCustomer = targetCustomer;
+    if (solution !== undefined) updateFields.solution = solution;
+    if (status !== undefined) updateFields.status = status;
+    if (priority !== undefined) updateFields.priority = priority;
+    if (validationScore !== undefined) updateFields.validationScore = validationScore;
+    if (validationNotes !== undefined) updateFields.validationNotes = validationNotes;
+
     const updatedIdea = await Idea.findByIdAndUpdate(
       id,
-      {
-        $set: {
-          title,
-          description,
-          problem,
-          targetCustomer,
-          solution,
-          status,
-          priority,
-          validationScore,
-          validationNotes,
-        },
-      },
+      { $set: updateFields },
       { new: true, runValidators: true }
     );
 

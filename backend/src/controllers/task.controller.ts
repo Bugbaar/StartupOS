@@ -39,7 +39,7 @@ export const createTask = async (
       createdBy: userId,
     });
 
-    res.status(211).json({
+    res.status(201).json({
       success: true,
       data: {
         task,
@@ -151,19 +151,18 @@ export const updateTask = async (
     validateUpdateTaskInput(req.body);
     const { title, description, status, priority, assignee, dueDate, milestoneId } = req.body;
 
+    const updateFields: Record<string, any> = {};
+    if (title !== undefined) updateFields.title = title;
+    if (description !== undefined) updateFields.description = description;
+    if (status !== undefined) updateFields.status = status;
+    if (priority !== undefined) updateFields.priority = priority;
+    if (assignee !== undefined) updateFields.assignee = assignee;
+    if (dueDate !== undefined) updateFields.dueDate = dueDate;
+    if (milestoneId !== undefined) updateFields.milestoneId = milestoneId;
+
     const updatedTask = await Task.findByIdAndUpdate(
       id,
-      {
-        $set: {
-          title,
-          description,
-          status,
-          priority,
-          assignee,
-          dueDate,
-          milestoneId: milestoneId !== undefined ? milestoneId : task.milestoneId,
-        },
-      },
+      { $set: updateFields },
       { new: true, runValidators: true }
     );
 

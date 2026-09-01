@@ -19,7 +19,7 @@ async function seed() {
   await mongoose.connect(MONGO_URI);
   console.log('Connected successfully!');
 
-  const email = 'uditpathak65@gmail.com';
+  const email = 'founder@startupos.dev';
   
   // Clean existing data for this user to avoid duplicates
   console.log(`Cleaning existing records for email: ${email}`);
@@ -44,8 +44,8 @@ async function seed() {
   const user = await User.create({
     email,
     passwordHash,
-    firstName: 'Udit',
-    lastName: 'Pathak',
+    firstName: 'Alex',
+    lastName: 'Morgan',
   });
   console.log(`User created: ${user.firstName} ${user.lastName} (${user.email})`);
 
@@ -118,7 +118,7 @@ async function seed() {
     dueDate: new Date('2026-07-25'),
     milestoneId: m1._id,
     createdBy: user._id,
-    assignee: 'Udit Pathak',
+    assignee: 'Alex Morgan',
   });
 
   await Task.create({
@@ -130,7 +130,7 @@ async function seed() {
     dueDate: new Date('2026-07-20'),
     milestoneId: m1._id,
     createdBy: user._id,
-    assignee: 'Udit Pathak',
+    assignee: 'Alex Morgan',
   });
 
   // In-Progress and Todo tasks for Milestone 2
@@ -143,7 +143,7 @@ async function seed() {
     dueDate: new Date('2026-09-05'),
     milestoneId: m2._id,
     createdBy: user._id,
-    assignee: 'Udit Pathak',
+    assignee: 'Alex Morgan',
   });
 
   await Task.create({
@@ -155,7 +155,7 @@ async function seed() {
     dueDate: new Date('2026-09-10'),
     milestoneId: m2._id,
     createdBy: user._id,
-    assignee: 'Udit Pathak',
+    assignee: 'Alex Morgan',
   });
 
   await Task.create({
@@ -167,7 +167,7 @@ async function seed() {
     dueDate: new Date('2026-08-28'),
     milestoneId: m2._id,
     createdBy: user._id,
-    assignee: 'Udit Pathak',
+    assignee: 'Alex Morgan',
   });
 
   // Backlog tasks
@@ -179,8 +179,9 @@ async function seed() {
     priority: 'LOW',
     dueDate: new Date('2026-09-20'),
     createdBy: user._id,
-    assignee: 'Udit Pathak',
+    assignee: 'Alex Morgan',
   });
+
 
   // Create Ideas
   console.log('Creating ideas...');

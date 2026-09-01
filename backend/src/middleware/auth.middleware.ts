@@ -2,6 +2,7 @@ import { Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { AuthenticatedRequest, AuthUser } from '../types';
 import { UnauthorizedError } from '../utils/errors';
+import { getJwtSecret } from '../config/env';
 
 export const protect = async (
   req: AuthenticatedRequest,
@@ -20,7 +21,7 @@ export const protect = async (
       throw new UnauthorizedError('Not authorized, no token provided');
     }
 
-    const jwtSecret = process.env.JWT_SECRET || 'startupos_super_secret_jwt_key_998877';
+    const jwtSecret = getJwtSecret();
 
     try {
       const decoded = jwt.verify(token, jwtSecret) as { id: string; email: string };
@@ -36,3 +37,4 @@ export const protect = async (
     next(error);
   }
 };
+

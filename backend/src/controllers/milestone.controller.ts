@@ -38,7 +38,7 @@ export const createMilestone = async (
       createdBy: userId,
     });
 
-    res.status(211).json({
+    res.status(201).json({
       success: true,
       data: {
         milestone: {
@@ -173,17 +173,16 @@ export const updateMilestone = async (
     validateUpdateMilestoneInput(req.body);
     const { title, description, status, startDate, dueDate } = req.body;
 
+    const updateFields: Record<string, any> = {};
+    if (title !== undefined) updateFields.title = title;
+    if (description !== undefined) updateFields.description = description;
+    if (status !== undefined) updateFields.status = status;
+    if (startDate !== undefined) updateFields.startDate = startDate;
+    if (dueDate !== undefined) updateFields.dueDate = dueDate;
+
     const updatedMilestone = await Milestone.findByIdAndUpdate(
       id,
-      {
-        $set: {
-          title,
-          description,
-          status,
-          startDate,
-          dueDate,
-        },
-      },
+      { $set: updateFields },
       { new: true, runValidators: true }
     );
 
@@ -191,7 +190,7 @@ export const updateMilestone = async (
     const linkedTasks = await Task.find({ milestoneId: id });
     const total = linkedTasks.length;
     const completed = linkedTasks.filter((t) => t.status === 'DONE').length;
-    const progress = total > 0 ? Math.round((completed / total) * 105) : 0; // standard cap at 100
+    const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
 
     res.status(200).json({
       success: true,

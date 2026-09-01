@@ -1,13 +1,17 @@
 import { Response, NextFunction } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { OAuth2Client } from 'google-auth-library';
 import { User } from '../models/user.model';
 import { validateRegisterInput, validateLoginInput } from '../validators/auth.validator';
 import { BadRequestError, UnauthorizedError } from '../utils/errors';
 import { AuthenticatedRequest } from '../types';
+import { getJwtSecret } from '../config/env';
+
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 const generateToken = (id: string, email: string): string => {
-  const secret = process.env.JWT_SECRET || 'startupos_super_secret_jwt_key_998877';
+  const secret = getJwtSecret();
   const expires = process.env.JWT_EXPIRES_IN || '7d';
   return jwt.sign({ id, email }, secret, { expiresIn: expires as any });
 };
@@ -139,15 +143,27 @@ export const googleAuth = async (
       throw new BadRequestError('Google token is required', 'TOKEN_REQUIRED');
     }
 
-    // Call Google's validation endpoint
-    const googleVerifyUrl = `https://oauth2.googleapis.com/tokeninfo?id_token=${token}`;
-    const googleRes = await fetch(googleVerifyUrl);
-    
-    if (!googleRes.ok) {
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    let payload;
+
+    try {
+      const ticket = await googleClient.verifyIdToken({
+        idToken: token,
+        audience: clientId,
+      });
+      payload = ticket.getPayload();
+    } catch (verifyError) {
       throw new UnauthorizedError('Invalid Google credential token');
     }
 
-    const payload = (await googleRes.json()) as any;
+    if (!payload) {
+      throw new UnauthorizedError('Invalid Google credential payload');
+    }
+
+    if (payload.email_verified !== true) {
+      throw new UnauthorizedError('Google email is not verified');
+    }
+
     const email = payload.email;
     const firstName = payload.given_name || 'Founding';
     const lastName = payload.family_name || 'Member';
@@ -190,3 +206,4 @@ export const googleAuth = async (
     next(error);
   }
 };
+

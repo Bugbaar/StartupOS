@@ -10,9 +10,9 @@ describe('Auth Inputs Validator Edge Cases', () => {
 
     it('should throw on invalid email address formats', () => {
       const invalidBodies = [
-        { email: 'invalid-email', password: 'password123', firstName: 'Udit', lastName: 'Pathak' },
-        { email: 'user@', password: 'password123', firstName: 'Udit', lastName: 'Pathak' },
-        { email: '@domain.com', password: 'password123', firstName: 'Udit', lastName: 'Pathak' },
+        { email: 'invalid-email', password: 'password123', firstName: 'John', lastName: 'Doe' },
+        { email: 'user@', password: 'password123', firstName: 'John', lastName: 'Doe' },
+        { email: '@domain.com', password: 'password123', firstName: 'John', lastName: 'Doe' },
       ];
 
       for (const body of invalidBodies) {
@@ -21,14 +21,14 @@ describe('Auth Inputs Validator Edge Cases', () => {
     });
 
     it('should throw on passwords shorter than 6 characters', () => {
-      const body = { email: 'uditpathak65@gmail.com', password: '123', firstName: 'Udit', lastName: 'Pathak' };
+      const body = { email: 'user@startupos.dev', password: '123', firstName: 'John', lastName: 'Doe' };
       expect(() => validateRegisterInput(body)).toThrow(BadRequestError);
     });
 
     it('should throw on names containing non-alphabetic characters', () => {
       const invalidBodies = [
-        { email: 'uditpathak65@gmail.com', password: 'password123', firstName: 'Udit123', lastName: 'Pathak' },
-        { email: 'uditpathak65@gmail.com', password: 'password123', firstName: 'Udit', lastName: 'Pathak!' },
+        { email: 'user@startupos.dev', password: 'password123', firstName: 'John123', lastName: 'Doe' },
+        { email: 'user@startupos.dev', password: 'password123', firstName: 'John', lastName: 'Doe!' },
       ];
 
       for (const body of invalidBodies) {
@@ -37,7 +37,7 @@ describe('Auth Inputs Validator Edge Cases', () => {
     });
 
     it('should not throw on valid inputs', () => {
-      const body = { email: 'uditpathak65@gmail.com', password: 'password123', firstName: 'Udit', lastName: 'Pathak' };
+      const body = { email: 'user@startupos.dev', password: 'password123', firstName: 'John', lastName: 'Doe' };
       expect(() => validateRegisterInput(body)).not.toThrow();
     });
   });
@@ -53,13 +53,14 @@ describe('Auth Inputs Validator Edge Cases', () => {
     });
 
     it('should throw when password is not provided', () => {
-      const body = { email: 'uditpathak65@gmail.com' };
+      const body = { email: 'user@startupos.dev' };
       expect(() => validateLoginInput(body)).toThrow(BadRequestError);
     });
 
     it('should not throw on valid inputs', () => {
-      const body = { email: 'uditpathak65@gmail.com', password: 'password123' };
+      const body = { email: 'user@startupos.dev', password: 'password123' };
       expect(() => validateLoginInput(body)).not.toThrow();
     });
   });
 });
+
