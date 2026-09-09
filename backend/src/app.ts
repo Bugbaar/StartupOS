@@ -9,6 +9,9 @@ dotenv.config();
 
 const app = express();
 
+// Trust proxy for reverse proxies in production
+app.set('trust proxy', 1);
+
 // Security Headers
 app.use(helmet());
 

@@ -1,4 +1,5 @@
 import React from 'react';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
 
 interface ValidationMessageProps {
   message?: string;
@@ -9,15 +10,14 @@ export const ValidationMessage: React.FC<ValidationMessageProps> = ({ message, e
   if (!message) return null;
 
   return (
-    <p
-      className={`mt-1.5 text-xs font-semibold flex items-center ${
-        error ? 'text-rose-600 dark:text-rose-455' : 'text-emerald-600 dark:text-emerald-450'
+    <div
+      className={`flex items-center space-x-1.5 text-xs font-semibold mt-1.5 animate-fade-in ${
+        error ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'
       }`}
-      role="alert"
     >
-      <span>✗</span>
-      <span className="ml-1">{message}</span>
-    </p>
+      {error ? <AlertCircle className="h-3.5 w-3.5 shrink-0" /> : <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
+      <span>{message}</span>
+    </div>
   );
 };
 export default ValidationMessage;

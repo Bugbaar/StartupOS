@@ -92,7 +92,7 @@ export const StartupSettingsPage: React.FC = () => {
   if (!currentStartup) {
     return (
       <div className="bg-white dark:bg-black rounded-xl border border-slate-200 dark:border-zinc-800 p-8 text-center transition-colors">
-        <Building className="h-12 w-12 text-slate-350 mx-auto mb-4" />
+        <Building className="h-12 w-12 text-slate-400 mx-auto mb-4" />
         <h3 className="text-lg font-bold text-slate-900 dark:text-white">No startup selected</h3>
         <p className="text-sm text-slate-500 mt-1">Please select or create a startup workspace from the sidebar.</p>
       </div>
@@ -106,7 +106,7 @@ export const StartupSettingsPage: React.FC = () => {
         <p className="text-sm text-slate-500 dark:text-slate-400">Configure identity and operational settings for your startup workspace.</p>
       </div>
 
-      <div className="bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs overflow-hidden transition-colors">
+      <div className="bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-xl shadow-sm overflow-hidden transition-colors">
         <div className="border-b border-slate-100 dark:border-zinc-800 p-6 flex justify-between items-center bg-slate-50 dark:bg-black">
           <div className="flex items-center space-x-2">
             <Building className="h-5 w-5 text-slate-400" />
@@ -125,7 +125,7 @@ export const StartupSettingsPage: React.FC = () => {
           )}
 
           {saveSuccess && (
-            <div className="bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-emerald-500 p-3 rounded text-emerald-700 dark:text-emerald-450 text-xs font-semibold">
+            <div className="bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-emerald-500 p-3 rounded text-emerald-700 dark:text-emerald-400 text-xs font-semibold">
               ✓ Startup settings updated successfully.
             </div>
           )}
@@ -158,7 +158,7 @@ export const StartupSettingsPage: React.FC = () => {
               onChange={(e) => setDescription(e.target.value)}
               maxLength={500}
               rows={3}
-              className="mt-1 block w-full px-3 py-2 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-sm resize-none"
+              className="mt-1 block w-full px-3 py-2 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm resize-none"
             />
             <div className="text-[10px] text-slate-400 text-right mt-1">
               {description.length}/500 chars
@@ -179,7 +179,7 @@ export const StartupSettingsPage: React.FC = () => {
               <select
                 value={stage}
                 onChange={(e) => setStage(e.target.value as any)}
-                className="mt-1 block w-full px-3 py-2.5 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-900 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-sm"
+                className="mt-1 block w-full px-3 py-2.5 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
               >
                 <option value="IDEA">Idea Stage</option>
                 <option value="PRE_SEED">Pre-Seed</option>
@@ -205,7 +205,7 @@ export const StartupSettingsPage: React.FC = () => {
               type="number"
               min={1}
               value={teamSize}
-              onChange={(e) => setTeamSize(parseInt(e.target.value) || 0)}
+              onChange={(e) => setTeamSize(Number(e.target.value))}
               onBlur={() => handleBlur('teamSize')}
               error={errors.teamSize}
             />
@@ -220,13 +220,13 @@ export const StartupSettingsPage: React.FC = () => {
       </div>
 
       {/* Danger Zone */}
-      <div className="bg-white dark:bg-black border border-rose-200 dark:border-rose-950/40 rounded-xl shadow-xs overflow-hidden transition-colors">
+      <div className="bg-white dark:bg-black border border-rose-200 dark:border-rose-950/40 rounded-xl shadow-sm overflow-hidden transition-colors">
         <div className="border-b border-rose-100 dark:border-rose-950/30 p-6 bg-rose-50 dark:bg-rose-950/20 flex items-center space-x-2">
           <ShieldAlert className="h-5 w-5 text-rose-600 dark:text-rose-400" />
-          <h2 className="text-base font-semibold text-rose-900 dark:text-rose-450 font-bold">Danger Zone</h2>
+          <h2 className="text-base font-semibold text-rose-900 dark:text-rose-400 font-bold">Danger Zone</h2>
         </div>
         <div className="p-6 space-y-4">
-          <p className="text-sm text-slate-650 dark:text-slate-350">
+          <p className="text-sm text-slate-600 dark:text-slate-400">
             Deleting this startup will permanently erase all linked ideas, execution tasks, and milestone records.
             This action is irreversible.
           </p>
@@ -238,7 +238,7 @@ export const StartupSettingsPage: React.FC = () => {
           ) : !showDeleteConfirm ? (
             <button
               onClick={() => setShowDeleteConfirm(true)}
-              className="flex items-center space-x-2 px-4 py-2.5 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 font-semibold rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 transition text-sm focus:outline-hidden"
+              className="flex items-center space-x-2 px-4 py-2.5 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 font-semibold rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 transition text-sm focus:outline-none"
             >
               <Trash2 className="h-4 w-4" />
               <span>Delete Workspace</span>

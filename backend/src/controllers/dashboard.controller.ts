@@ -26,60 +26,60 @@ export const getDashboardData = async (
       throw new ForbiddenError('You are not a member of this startup');
     }
 
-    // Calculations
-    const healthDetails = await calculateDetailedHealthScore(startupId);
+    // Default zero structures
+    const emptyStatusCounts = { BACKLOG: 0, TODO: 0, IN_PROGRESS: 0, DONE: 0 };
+    const emptyPriorityCounts = { LOW: 0, MEDIUM: 0, HIGH: 0, URGENT: 0 };
+
+    // Run independent dashboard queries in parallel
+    const [
+      healthDetails,
+      statusRows,
+      priorityRows,
+      ideasCount,
+      validatingIdeas,
+      ideaValidationScores,
+      totalMilestones,
+      completedMilestones,
+      recentTasks,
+      recentIdeas,
+      upcomingMilestones,
+    ] = await Promise.all([
+      calculateDetailedHealthScore(startupId),
+      Task.aggregate<{ _id: string; count: number }>([
+        { $match: { startupId } },
+        { $group: { _id: '$status', count: { $sum: 1 } } },
+      ]),
+      Task.aggregate<{ _id: string; count: number }>([
+        { $match: { startupId } },
+        { $group: { _id: '$priority', count: { $sum: 1 } } },
+      ]),
+      Idea.countDocuments({ startupId }),
+      Idea.countDocuments({ startupId, status: 'VALIDATING' }),
+      Idea.find({ startupId }, 'title status validationScore')
+        .sort({ validationScore: -1 })
+        .limit(6),
+      Milestone.countDocuments({ startupId }),
+      Milestone.countDocuments({ startupId, status: 'COMPLETED' }),
+      Task.find({ startupId }).sort({ updatedAt: -1 }).limit(5),
+      Idea.find({ startupId }).sort({ updatedAt: -1 }).limit(5),
+      Milestone.find({
+        startupId,
+        status: { $ne: 'COMPLETED' },
+      })
+        .sort({ dueDate: 1 })
+        .limit(3),
+    ]);
+
+    const taskStatusCounts = statusRows.reduce(
+      (acc, row) => ({ ...acc, [row._id]: row.count }),
+      { ...emptyStatusCounts }
+    );
+    const taskPriorityCounts = priorityRows.reduce(
+      (acc, row) => ({ ...acc, [row._id]: row.count }),
+      { ...emptyPriorityCounts }
+    );
+    const activeTasks = (taskStatusCounts.TODO || 0) + (taskStatusCounts.IN_PROGRESS || 0);
     const healthScore = healthDetails.score;
-
-    // Active tasks: TODO or IN_PROGRESS
-    const activeTasks = await Task.countDocuments({
-      startupId,
-      status: { $in: ['TODO', 'IN_PROGRESS'] },
-    });
-
-    // Task status counts
-    const taskStatusCounts = {
-      BACKLOG: await Task.countDocuments({ startupId, status: 'BACKLOG' }),
-      TODO: await Task.countDocuments({ startupId, status: 'TODO' }),
-      IN_PROGRESS: await Task.countDocuments({ startupId, status: 'IN_PROGRESS' }),
-      DONE: await Task.countDocuments({ startupId, status: 'DONE' }),
-    };
-
-    // Task priority counts
-    const taskPriorityCounts = {
-      LOW: await Task.countDocuments({ startupId, priority: 'LOW' }),
-      MEDIUM: await Task.countDocuments({ startupId, priority: 'MEDIUM' }),
-      HIGH: await Task.countDocuments({ startupId, priority: 'HIGH' }),
-      URGENT: await Task.countDocuments({ startupId, priority: 'URGENT' }),
-    };
-
-    // Ideas counts
-    const ideasCount = await Idea.countDocuments({ startupId });
-    const validatingIdeas = await Idea.countDocuments({ startupId, status: 'VALIDATING' });
-
-    // Idea validation scores for top ideas
-    const ideaValidationScores = await Idea.find({ startupId }, 'title status validationScore')
-      .sort({ validationScore: -1 })
-      .limit(6);
-
-    // Milestones counts
-    const totalMilestones = await Milestone.countDocuments({ startupId });
-    const completedMilestones = await Milestone.countDocuments({ startupId, status: 'COMPLETED' });
-
-    // Activity aggregates
-    const recentTasks = await Task.find({ startupId })
-      .sort({ updatedAt: -1 })
-      .limit(5);
-
-    const recentIdeas = await Idea.find({ startupId })
-      .sort({ updatedAt: -1 })
-      .limit(5);
-
-    const upcomingMilestones = await Milestone.find({
-      startupId,
-      status: { $ne: 'COMPLETED' },
-    })
-      .sort({ dueDate: 1 })
-      .limit(3);
 
     res.status(200).json({
       success: true,

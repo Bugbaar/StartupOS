@@ -1,5 +1,6 @@
 import { Response, NextFunction } from 'express';
 import { Task } from '../models/task.model';
+import { Milestone } from '../models/milestone.model';
 import { StartupMember } from '../models/startup-member.model';
 import { validateCreateTaskInput, validateUpdateTaskInput } from '../validators/task.validator';
 import { AuthenticatedRequest } from '../types';
@@ -26,6 +27,13 @@ export const createTask = async (
 
     validateCreateTaskInput(req.body);
     const { title, description, status, priority, assignee, dueDate, milestoneId } = req.body;
+
+    if (milestoneId) {
+      const milestone = await Milestone.findOne({ _id: milestoneId, startupId });
+      if (!milestone) {
+        throw new NotFoundError('Milestone not found in this workspace');
+      }
+    }
 
     const task = await Task.create({
       startupId,
@@ -151,6 +159,13 @@ export const updateTask = async (
     validateUpdateTaskInput(req.body);
     const { title, description, status, priority, assignee, dueDate, milestoneId } = req.body;
 
+    if (milestoneId) {
+      const milestone = await Milestone.findOne({ _id: milestoneId, startupId: task.startupId });
+      if (!milestone) {
+        throw new NotFoundError('Milestone not found in this workspace');
+      }
+    }
+
     const updateFields: Record<string, any> = {};
     if (title !== undefined) updateFields.title = title;
     if (description !== undefined) updateFields.description = description;
@@ -165,6 +180,10 @@ export const updateTask = async (
       { $set: updateFields },
       { new: true, runValidators: true }
     );
+
+    if (!updatedTask) {
+      throw new NotFoundError('Task not found');
+    }
 
     res.status(200).json({
       success: true,

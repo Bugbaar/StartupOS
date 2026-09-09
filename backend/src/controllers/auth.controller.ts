@@ -1,14 +1,15 @@
 import { Response, NextFunction } from 'express';
 import bcrypt from 'bcryptjs';
+import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import { OAuth2Client } from 'google-auth-library';
 import { User } from '../models/user.model';
 import { validateRegisterInput, validateLoginInput } from '../validators/auth.validator';
 import { BadRequestError, UnauthorizedError } from '../utils/errors';
 import { AuthenticatedRequest } from '../types';
-import { getJwtSecret } from '../config/env';
+import { getJwtSecret, getGoogleClientId } from '../config/env';
 
-const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+const googleClient = new OAuth2Client();
 
 const generateToken = (id: string, email: string): string => {
   const secret = getJwtSecret();
@@ -143,7 +144,7 @@ export const googleAuth = async (
       throw new BadRequestError('Google token is required', 'TOKEN_REQUIRED');
     }
 
-    const clientId = process.env.GOOGLE_CLIENT_ID;
+    const clientId = getGoogleClientId();
     let payload;
 
     try {
@@ -175,9 +176,10 @@ export const googleAuth = async (
     let user = await User.findOne({ email });
     
     if (!user) {
-      // User doesn't exist, create a new one
+      // User doesn't exist, create a new one with a cryptographically secure random password
       const salt = await bcrypt.genSalt(10);
-      const passwordHash = await bcrypt.hash(Math.random().toString(36).slice(-10), salt);
+      const randomPassword = crypto.randomBytes(32).toString('hex');
+      const passwordHash = await bcrypt.hash(randomPassword, salt);
 
       user = await User.create({
         email,

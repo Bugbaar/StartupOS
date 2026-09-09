@@ -137,8 +137,10 @@ export const RoadmapPage: React.FC = () => {
 
   const handleDelete = (id: string) => {
     if (window.confirm('Are you sure you want to delete this milestone? Linked tasks will be unlinked.')) {
-      dispatch(deleteMilestone(id)).then(() => {
-        setSelectedMilestone(null);
+      dispatch(deleteMilestone(id)).then((action) => {
+        if (deleteMilestone.fulfilled.match(action)) {
+          setSelectedMilestone(null);
+        }
       });
     }
   };
@@ -152,7 +154,7 @@ export const RoadmapPage: React.FC = () => {
       case 'AT_RISK':
         return 'text-rose-700 bg-rose-50 dark:bg-rose-950/20 border-rose-100 dark:border-rose-900';
       default:
-        return 'text-slate-650 bg-slate-50 dark:bg-black border-slate-200 dark:border-zinc-800';
+        return 'text-slate-600 bg-slate-50 dark:bg-black border-slate-200 dark:border-zinc-800';
     }
   };
 
@@ -179,7 +181,7 @@ export const RoadmapPage: React.FC = () => {
   if (!currentStartup) {
     return (
       <div className="bg-white dark:bg-black rounded-xl border border-slate-200 dark:border-zinc-800 p-8 text-center transition-colors">
-        <MilestoneIcon className="h-12 w-12 text-slate-350 mx-auto mb-4" />
+        <MilestoneIcon className="h-12 w-12 text-slate-400 mx-auto mb-4" />
         <h3 className="text-lg font-bold text-slate-900 dark:text-white">No startup workspace loaded</h3>
       </div>
     );
@@ -191,7 +193,7 @@ export const RoadmapPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
-            <Map className="h-6 w-6 text-indigo-650" />
+            <Map className="h-6 w-6 text-indigo-600" />
             <span>Product Roadmap</span>
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">Track key milestones, execution metrics, and target deadlines.</p>
@@ -204,7 +206,7 @@ export const RoadmapPage: React.FC = () => {
           />
           <button
             onClick={() => setIsCreateOpen(true)}
-            className="inline-flex items-center justify-center px-6 py-2.5 bg-slate-900 dark:bg-white text-white dark:text-black hover:bg-slate-800 dark:hover:bg-slate-100 rounded-full text-xs font-extrabold uppercase tracking-wider transition whitespace-nowrap shrink-0 shadow-xs focus:outline-hidden"
+            className="inline-flex items-center justify-center px-6 py-2.5 bg-slate-900 dark:bg-white text-white dark:text-black hover:bg-slate-800 dark:hover:bg-slate-100 rounded-full text-xs font-extrabold uppercase tracking-wider transition whitespace-nowrap shrink-0 shadow-sm focus:outline-none"
           >
             <Plus className="h-3.5 w-3.5 mr-1.5" />
             <span>New Milestone</span>
@@ -222,7 +224,7 @@ export const RoadmapPage: React.FC = () => {
           <div className="bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-xl p-12 text-center transition-colors">
             <MilestoneIcon className="h-12 w-12 text-slate-300 mx-auto mb-4" />
             <h3 className="text-base font-bold text-slate-900 dark:text-white">No milestones defined</h3>
-            <p className="text-sm text-slate-500 dark:text-slate-450 mt-1 max-w-sm mx-auto">
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
               Create target deadlines to map out your startup validation, MVP design, or seed capital campaigns.
             </p>
           </div>
@@ -230,13 +232,21 @@ export const RoadmapPage: React.FC = () => {
           filteredMilestones.map((m) => (
             <div
               key={m._id}
+              role="button"
+              tabIndex={0}
               onClick={() => setSelectedMilestone(m)}
-              className="bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 hover:border-slate-350 dark:hover:border-slate-600 p-6 rounded-xl shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer group flex flex-col md:flex-row md:items-center gap-6"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setSelectedMilestone(m);
+                }
+              }}
+              className="bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 hover:border-slate-400 dark:hover:border-slate-600 p-6 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer group flex flex-col md:flex-row md:items-center gap-6 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               {/* Left Column: Title & Dates */}
               <div className="flex-1 space-y-2">
                 <div className="flex items-center space-x-3 flex-wrap gap-y-2">
-                  <h3 className="font-bold text-slate-900 dark:text-white text-base group-hover:text-indigo-650 dark:group-hover:text-indigo-400 transition">
+                  <h3 className="font-bold text-slate-900 dark:text-white text-base group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">
                     {m.title}
                   </h3>
                   <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusStyles(m.status)}`}>
@@ -244,7 +254,7 @@ export const RoadmapPage: React.FC = () => {
                   </span>
                 </div>
                 {m.description && (
-                  <p className="text-slate-550 dark:text-slate-400 text-sm max-w-2xl">{m.description}</p>
+                  <p className="text-slate-500 dark:text-slate-400 text-sm max-w-2xl">{m.description}</p>
                 )}
                 <div className="flex items-center space-x-4 text-xs text-slate-400 dark:text-slate-500">
                   <div className="flex items-center space-x-1">
@@ -261,7 +271,7 @@ export const RoadmapPage: React.FC = () => {
 
               {/* Right Column: Progress Bar */}
               <div className="w-full md:w-64 space-y-2 shrink-0">
-                <div className="flex justify-between items-center text-xs font-bold text-slate-650 dark:text-slate-350">
+                <div className="flex justify-between items-center text-xs font-bold text-slate-600 dark:text-slate-400">
                   <span>Execution Progress</span>
                   <span>{m.progress || 0}%</span>
                 </div>
@@ -289,7 +299,7 @@ export const RoadmapPage: React.FC = () => {
           />
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-355 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">
               Description
             </label>
             <textarea
@@ -297,7 +307,7 @@ export const RoadmapPage: React.FC = () => {
               onChange={(e) => setDescription(e.target.value)}
               placeholder="What is the objective or deliverable of this milestone?"
               rows={3}
-              className="mt-1 block w-full px-3 py-2 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-950 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-sm resize-none"
+              className="mt-1 block w-full px-3 py-2 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm resize-none"
             />
           </div>
 
@@ -309,7 +319,7 @@ export const RoadmapPage: React.FC = () => {
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as any)}
-                className="mt-1 block w-full px-3 py-2.5 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-955 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-sm bg-white"
+                className="mt-1 block w-full px-3 py-2.5 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm bg-white"
               >
                 <option value="PLANNED">Planned</option>
                 <option value="IN_PROGRESS">In Progress</option>
@@ -345,13 +355,27 @@ export const RoadmapPage: React.FC = () => {
 
       {/* Edit Drawer */}
       {selectedMilestone && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-slate-650 bg-opacity-50">
-          <div className="bg-white dark:bg-black w-full max-w-xl h-full flex flex-col shadow-2xl animate-slide-in overflow-hidden transition-colors border-l border-slate-200 dark:border-zinc-800">
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-slate-600/50 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Edit Milestone: ${selectedMilestone.title}`}
+        >
+          <div
+            className="fixed inset-0"
+            onClick={() => setSelectedMilestone(null)}
+            aria-hidden="true"
+          />
+          <div className="bg-white dark:bg-black w-full max-w-xl h-full flex flex-col shadow-2xl animate-slide-in overflow-hidden transition-colors border-l border-slate-200 dark:border-zinc-800 z-10">
             <div className="px-6 py-4 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between bg-slate-50 dark:bg-black">
               <h3 className="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider truncate">
                 Edit Milestone: {selectedMilestone.title}
               </h3>
-              <button onClick={() => setSelectedMilestone(null)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition">
+              <button
+                onClick={() => setSelectedMilestone(null)}
+                aria-label="Close edit milestone drawer"
+                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
+              >
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -365,14 +389,14 @@ export const RoadmapPage: React.FC = () => {
               />
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-355 uppercase tracking-wider">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider">
                   Description
                 </label>
                 <textarea
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
                   rows={3}
-                  className="mt-1 block w-full px-3 py-2 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-950 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-sm resize-none"
+                  className="mt-1 block w-full px-3 py-2 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm resize-none"
                 />
               </div>
 
@@ -384,7 +408,7 @@ export const RoadmapPage: React.FC = () => {
                   <select
                     value={editStatus}
                     onChange={(e) => setEditStatus(e.target.value as any)}
-                    className="mt-1 block w-full px-3 py-2.5 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-950 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-sm"
+                    className="mt-1 block w-full px-3 py-2.5 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
                   >
                     <option value="PLANNED">Planned</option>
                     <option value="IN_PROGRESS">In Progress</option>
@@ -415,7 +439,7 @@ export const RoadmapPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleDelete(selectedMilestone._id)}
-                  className="flex items-center space-x-1.5 px-3 py-2 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 font-semibold rounded-lg hover:bg-rose-50 dark:hover:bg-rose-955/30 text-xs transition focus:outline-hidden"
+                  className="flex items-center space-x-1.5 px-3 py-2 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 font-semibold rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 text-xs transition focus:outline-none"
                 >
                   <Trash2 className="h-4 w-4" />
                   <span>Delete Milestone</span>
@@ -425,7 +449,7 @@ export const RoadmapPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setSelectedMilestone(null)}
-                    className="px-4 py-2 border border-slate-350 dark:border-zinc-800 text-slate-700 dark:text-white font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-900 text-xs transition"
+                    className="px-4 py-2 border border-slate-300 dark:border-zinc-800 text-slate-700 dark:text-white font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-900 text-xs transition"
                   >
                     Cancel
                   </button>

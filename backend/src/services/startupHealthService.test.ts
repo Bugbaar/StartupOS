@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { calculateHealthScore } from './startupHealthService';
+import { calculateHealthScore, calculateDetailedHealthScore } from './startupHealthService';
 import { Task } from '../models/task.model';
 import { Idea } from '../models/idea.model';
 import { Milestone } from '../models/milestone.model';
@@ -49,6 +49,7 @@ describe('Startup Health Score Calculation', () => {
     } as any);
 
     const score = await calculateHealthScore('mock-startup-id');
+    const breakdown = await calculateDetailedHealthScore('mock-startup-id');
 
     // Expected components:
     // Task: 100 * 0.3 = 30
@@ -58,6 +59,14 @@ describe('Startup Health Score Calculation', () => {
     // Team: 100 * 0.1 = 10
     // Total = 30 + 25 + 20 + 4.5 + 10 = 89.5 (rounded to 90)
     expect(score).toBe(90);
+    expect(breakdown).toEqual({
+      score: 90,
+      taskScore: 100,
+      milestoneScore: 100,
+      ideaScore: 100,
+      kpiScore: 30,
+      teamScore: 100,
+    });
   });
 
   it('should calculate correct health score with mock data', async () => {
@@ -100,6 +109,7 @@ describe('Startup Health Score Calculation', () => {
     } as any);
 
     const score = await calculateHealthScore('mock-startup-id');
+    const breakdown = await calculateDetailedHealthScore('mock-startup-id');
 
     // Expected components:
     // Task: 50% * 0.3 = 15
@@ -109,5 +119,13 @@ describe('Startup Health Score Calculation', () => {
     // Team: 100 * 0.1 = 10
     // Total = 15 + 12.5 + 6.67 + 15 + 10 = 59.17 -> Rounded to 59
     expect(score).toBe(59);
+    expect(breakdown).toEqual({
+      score: 59,
+      taskScore: 50,
+      milestoneScore: 50,
+      ideaScore: 33,
+      kpiScore: 100,
+      teamScore: 100,
+    });
   });
 });

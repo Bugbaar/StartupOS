@@ -21,6 +21,7 @@ interface StartupState {
   role: string | null;
   isLoading: boolean;
   error: string | null;
+  hasLoadedStartups: boolean;
 }
 
 const initialState: StartupState = {
@@ -29,6 +30,7 @@ const initialState: StartupState = {
   role: null,
   isLoading: false,
   error: null,
+  hasLoadedStartups: false,
 };
 
 export const fetchStartups = createAsyncThunk(
@@ -110,6 +112,7 @@ const startupSlice = createSlice({
     });
     builder.addCase(fetchStartups.fulfilled, (state, action: PayloadAction<Startup[]>) => {
       state.isLoading = false;
+      state.hasLoadedStartups = true;
       state.startups = action.payload;
       if (action.payload.length > 0 && !state.currentStartup) {
         state.currentStartup = action.payload[0];
@@ -117,6 +120,7 @@ const startupSlice = createSlice({
     });
     builder.addCase(fetchStartups.rejected, (state, action: PayloadAction<any>) => {
       state.isLoading = false;
+      state.hasLoadedStartups = false;
       state.error = action.payload;
     });
 
@@ -127,8 +131,10 @@ const startupSlice = createSlice({
     });
     builder.addCase(fetchStartupDetails.fulfilled, (state, action: PayloadAction<any>) => {
       state.isLoading = false;
-      state.currentStartup = action.payload.startup;
-      state.role = action.payload.role;
+      if (!state.currentStartup || state.currentStartup._id === action.payload?.startup?._id) {
+        state.currentStartup = action.payload?.startup;
+        state.role = action.payload?.role;
+      }
     });
     builder.addCase(fetchStartupDetails.rejected, (state, action: PayloadAction<any>) => {
       state.isLoading = false;

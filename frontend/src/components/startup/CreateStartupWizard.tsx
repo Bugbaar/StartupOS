@@ -64,7 +64,7 @@ export const CreateStartupWizard: React.FC = () => {
   };
 
   return (
-    <div className="max-w-xl w-full mx-auto my-8 bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-850 rounded-2xl shadow-md overflow-hidden transition-all duration-300">
+    <div className="max-w-xl w-full mx-auto my-8 bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-2xl shadow-md overflow-hidden transition-all duration-300">
       {/* Premium Header Banner */}
       <div className="bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 dark:from-black dark:via-zinc-950 dark:to-zinc-900 px-8 py-8 text-white relative border-b border-indigo-950/20">
         <div className="absolute top-4 right-6 text-indigo-400/10 pointer-events-none">
@@ -110,7 +110,7 @@ export const CreateStartupWizard: React.FC = () => {
         />
 
         <div className="space-y-1.5">
-          <label className="block text-[10px] font-bold text-slate-400 dark:text-slate-550 uppercase tracking-wider">
+          <label className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
             Description
           </label>
           <textarea
@@ -119,7 +119,7 @@ export const CreateStartupWizard: React.FC = () => {
             maxLength={500}
             rows={3}
             placeholder="Describe what your startup does, who you serve, and your core value proposition..."
-            className="mt-1 block w-full px-4 py-3 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-600 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-505 text-xs leading-relaxed resize-none transition-all"
+            className="mt-1 block w-full px-4 py-3 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-xs leading-relaxed resize-none transition-all"
           />
           <div className="text-[10px] text-slate-400 dark:text-slate-500 text-right font-medium">
             {description.length}/500 chars
@@ -136,13 +136,13 @@ export const CreateStartupWizard: React.FC = () => {
           />
 
           <div className="space-y-1.5">
-            <label className="block text-[10px] font-bold text-slate-400 dark:text-slate-550 uppercase tracking-wider">
+            <label className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
               Startup Stage
             </label>
             <select
               value={stage}
               onChange={(e) => setStage(e.target.value as any)}
-              className="mt-1 block w-full px-3.5 py-3 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-900 dark:text-white rounded-xl focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-505 text-xs transition-all cursor-pointer"
+              className="mt-1 block w-full px-3.5 py-3 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-xs transition-all cursor-pointer"
             >
               <option value="IDEA">Idea Stage</option>
               <option value="PRE_SEED">Pre-Seed Stage</option>
@@ -170,7 +170,7 @@ export const CreateStartupWizard: React.FC = () => {
             type="number"
             min={1}
             value={teamSize}
-            onChange={(e) => setTeamSize(parseInt(e.target.value) || 0)}
+            onChange={(e) => setTeamSize(Number(e.target.value))}
             onBlur={() => handleBlur('teamSize')}
             error={errors.teamSize}
             className="rounded-xl"
@@ -181,7 +181,7 @@ export const CreateStartupWizard: React.FC = () => {
           <Button
             type="submit"
             isLoading={isLoading}
-            className="w-full rounded-full py-3.5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-black dark:hover:bg-slate-105 font-bold tracking-wide transition shadow-sm text-sm"
+            className="w-full rounded-full py-3.5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-black dark:hover:bg-slate-100 font-bold tracking-wide transition shadow-sm text-sm"
           >
             Create Workspace
           </Button>

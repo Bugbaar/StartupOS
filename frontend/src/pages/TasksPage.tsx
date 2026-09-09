@@ -169,8 +169,10 @@ export const TasksPage: React.FC = () => {
 
   const handleDelete = (id: string) => {
     if (window.confirm('Are you sure you want to delete this task?')) {
-      dispatch(deleteTask(id)).then(() => {
-        setSelectedTask(null);
+      dispatch(deleteTask(id)).then((action) => {
+        if (deleteTask.fulfilled.match(action)) {
+          setSelectedTask(null);
+        }
       });
     }
   };
@@ -205,7 +207,7 @@ export const TasksPage: React.FC = () => {
   if (!currentStartup) {
     return (
       <div className="bg-white dark:bg-black rounded-xl border border-slate-200 dark:border-zinc-800 p-8 text-center transition-colors">
-        <CheckSquare className="h-12 w-12 text-slate-350 mx-auto mb-4" />
+        <CheckSquare className="h-12 w-12 text-slate-400 mx-auto mb-4" />
         <h3 className="text-lg font-bold text-slate-900 dark:text-white">No startup workspace loaded</h3>
       </div>
     );
@@ -217,7 +219,7 @@ export const TasksPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
-            <CheckSquare className="h-6 w-6 text-indigo-650" />
+            <CheckSquare className="h-6 w-6 text-indigo-600" />
             <span>Task Board</span>
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">Manage sprints, delegate actions, and track milestone progression.</p>
@@ -230,7 +232,7 @@ export const TasksPage: React.FC = () => {
           />
           <button
             onClick={() => setIsCreateOpen(true)}
-            className="inline-flex items-center justify-center px-6 py-2.5 bg-slate-900 dark:bg-white text-white dark:text-black hover:bg-slate-800 dark:hover:bg-slate-100 rounded-full text-xs font-extrabold uppercase tracking-wider transition whitespace-nowrap shrink-0 shadow-xs focus:outline-hidden"
+            className="inline-flex items-center justify-center px-6 py-2.5 bg-slate-900 dark:bg-white text-white dark:text-black hover:bg-slate-800 dark:hover:bg-slate-100 rounded-full text-xs font-extrabold uppercase tracking-wider transition whitespace-nowrap shrink-0 shadow-sm focus:outline-none"
           >
             <Plus className="h-3.5 w-3.5 mr-1.5" />
             <span>New Task</span>
@@ -243,12 +245,12 @@ export const TasksPage: React.FC = () => {
         {columns.map((col) => {
           const columnTasks = filteredTasks.filter((t) => t.status === col);
           return (
-            <div key={col} className="bg-slate-100/70 dark:bg-zinc-950/40 backdrop-blur-xs p-4 rounded-xl w-[280px] sm:w-[320px] lg:w-auto shrink-0 snap-center flex flex-col h-[75vh] border border-slate-200/50 dark:border-zinc-800/40 transition-colors">
+            <div key={col} className="bg-slate-100/70 dark:bg-zinc-950/40 backdrop-blur-sm p-4 rounded-xl w-[280px] sm:w-[320px] lg:w-auto shrink-0 snap-center flex flex-col h-[75vh] border border-slate-200/50 dark:border-zinc-800/40 transition-colors">
               <div className="flex items-center justify-between mb-4 px-1">
-                <h3 className="text-sm font-bold text-slate-700 dark:text-slate-350 uppercase tracking-wider">
+                <h3 className="text-sm font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider">
                   {col}
                 </h3>
-                <span className="bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 text-slate-650 dark:text-white text-xs font-semibold px-2 py-0.5 rounded-md">
+                <span className="bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-white text-xs font-semibold px-2 py-0.5 rounded-md">
                   {columnTasks.length}
                 </span>
               </div>
@@ -263,7 +265,7 @@ export const TasksPage: React.FC = () => {
                   columnTasks.map((task) => (
                     <div
                       key={task._id}
-                      className="bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 hover:border-slate-350 dark:hover:border-slate-600 p-4 rounded-lg shadow-xs hover:shadow-md transition-all duration-200 group relative cursor-pointer"
+                      className="bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 hover:border-slate-400 dark:hover:border-slate-600 p-4 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 group relative cursor-pointer"
                       onClick={() => setSelectedTask(task)}
                     >
                       <div className="flex justify-between items-start mb-2">
@@ -271,16 +273,16 @@ export const TasksPage: React.FC = () => {
                           {task.priority}
                         </span>
                       </div>
-                      <h4 className="font-semibold text-slate-900 dark:text-white group-hover:text-indigo-650 dark:group-hover:text-indigo-400 transition text-sm">
+                      <h4 className="font-semibold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition text-sm">
                         {task.title}
                       </h4>
                       {task.description && (
-                        <p className="text-slate-550 dark:text-slate-400 text-xs mt-1 line-clamp-2">
+                        <p className="text-slate-500 dark:text-slate-400 text-xs mt-1 line-clamp-2">
                           {task.description}
                         </p>
                       )}
 
-                      <div className="mt-3 flex items-center justify-between text-[11px] text-slate-450 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-zinc-800">
+                      <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-zinc-800">
                         <div className="flex items-center space-x-1.5 truncate max-w-[65%]">
                           <UserIcon className="h-3 w-3 text-slate-400 shrink-0" />
                           <span className="truncate">{task.assignee || 'Unassigned'}</span>
@@ -288,7 +290,7 @@ export const TasksPage: React.FC = () => {
                         {task.dueDate && (
                           <div className="flex items-center space-x-1 text-slate-400 shrink-0">
                             <Calendar className="h-3 w-3" />
-                            <span>{new Date(task.dueDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
+                            <span>{new Date(task.dueDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' })}</span>
                           </div>
                         )}
                       </div>
@@ -301,7 +303,7 @@ export const TasksPage: React.FC = () => {
                         <select
                           value={task.status}
                           onChange={(e) => handleQuickStatusChange(task, e.target.value)}
-                          className="bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-sm text-[10px] py-0.5 px-1 font-semibold text-slate-650 dark:text-white focus:outline-hidden"
+                          className="bg-white dark:bg-black border border-slate-200 dark:border-zinc-800 rounded-sm text-[10px] py-0.5 px-1 font-semibold text-slate-600 dark:text-white focus:outline-none"
                         >
                           <option value="BACKLOG">Backlog</option>
                           <option value="TODO">To Do</option>
@@ -330,7 +332,7 @@ export const TasksPage: React.FC = () => {
           />
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-350 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1">
               Description
             </label>
             <textarea
@@ -338,7 +340,7 @@ export const TasksPage: React.FC = () => {
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Summarize the action details and deliverables..."
               rows={2}
-              className="block w-full px-3 py-2 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-950 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-sm resize-none"
+              className="block w-full px-3 py-2 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm resize-none"
             />
           </div>
 
@@ -350,7 +352,7 @@ export const TasksPage: React.FC = () => {
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as any)}
-                className="mt-1 block w-full px-3 py-2.5 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-950 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-sm"
+                className="mt-1 block w-full px-3 py-2.5 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
               >
                 <option value="BACKLOG">Backlog</option>
                 <option value="TODO">To Do</option>
@@ -366,7 +368,7 @@ export const TasksPage: React.FC = () => {
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as any)}
-                className="mt-1 block w-full px-3 py-2.5 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-955 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-sm"
+                className="mt-1 block w-full px-3 py-2.5 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
               >
                 <option value="LOW">Low</option>
                 <option value="MEDIUM">Medium</option>
@@ -400,7 +402,7 @@ export const TasksPage: React.FC = () => {
             <select
               value={milestoneId}
               onChange={(e) => setMilestoneId(e.target.value)}
-              className="mt-1 block w-full px-3 py-2.5 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-950 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-sm"
+              className="mt-1 block w-full px-3 py-2.5 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
             >
               <option value="">No Milestone Linked</option>
               {milestones.map((m) => (
@@ -421,13 +423,27 @@ export const TasksPage: React.FC = () => {
 
       {/* Edit Drawer */}
       {selectedTask && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-slate-650 bg-opacity-50">
-          <div className="bg-white dark:bg-black w-full max-w-xl h-full flex flex-col shadow-2xl animate-slide-in overflow-hidden transition-colors border-l border-slate-200 dark:border-zinc-800">
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-slate-600/50 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Edit Task: ${selectedTask.title}`}
+        >
+          <div
+            className="fixed inset-0"
+            onClick={() => setSelectedTask(null)}
+            aria-hidden="true"
+          />
+          <div className="bg-white dark:bg-black w-full max-w-xl h-full flex flex-col shadow-2xl animate-slide-in overflow-hidden transition-colors border-l border-slate-200 dark:border-zinc-800 z-10">
             <div className="px-6 py-4 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between bg-slate-50 dark:bg-black">
               <h3 className="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider truncate">
                 Edit Task: {selectedTask.title}
               </h3>
-              <button onClick={() => setSelectedTask(null)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition">
+              <button
+                onClick={() => setSelectedTask(null)}
+                aria-label="Close edit task drawer"
+                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
+              >
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -441,14 +457,14 @@ export const TasksPage: React.FC = () => {
               />
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-355 uppercase tracking-wider">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-400 uppercase tracking-wider">
                   Description
                 </label>
                 <textarea
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
                   rows={3}
-                  className="mt-1 block w-full px-3 py-2 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-950 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-sm resize-none"
+                  className="mt-1 block w-full px-3 py-2 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm resize-none"
                 />
               </div>
 
@@ -460,7 +476,7 @@ export const TasksPage: React.FC = () => {
                   <select
                     value={editStatus}
                     onChange={(e) => setEditStatus(e.target.value as any)}
-                    className="mt-1 block w-full px-3 py-2.5 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-950 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-sm"
+                    className="mt-1 block w-full px-3 py-2.5 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
                   >
                     <option value="BACKLOG">Backlog</option>
                     <option value="TODO">To Do</option>
@@ -476,7 +492,7 @@ export const TasksPage: React.FC = () => {
                   <select
                     value={editPriority}
                     onChange={(e) => setEditPriority(e.target.value as any)}
-                    className="mt-1 block w-full px-3 py-2.5 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-955 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-sm"
+                    className="mt-1 block w-full px-3 py-2.5 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
                   >
                     <option value="LOW">Low</option>
                     <option value="MEDIUM">Medium</option>
@@ -509,7 +525,7 @@ export const TasksPage: React.FC = () => {
                 <select
                   value={editMilestoneId}
                   onChange={(e) => setEditMilestoneId(e.target.value)}
-                  className="mt-1 block w-full px-3 py-2.5 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-950 dark:text-white rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-sm"
+                  className="mt-1 block w-full px-3 py-2.5 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-black text-slate-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
                 >
                   <option value="">No Milestone Linked</option>
                   {milestones.map((m) => (
@@ -525,7 +541,7 @@ export const TasksPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleDelete(selectedTask._id)}
-                  className="flex items-center space-x-1.5 px-3 py-2 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 font-semibold rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 text-xs transition focus:outline-hidden"
+                  className="flex items-center space-x-1.5 px-3 py-2 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 font-semibold rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 text-xs transition focus:outline-none"
                 >
                   <Trash2 className="h-4 w-4" />
                   <span>Delete Task</span>
@@ -535,7 +551,7 @@ export const TasksPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setSelectedTask(null)}
-                    className="px-4 py-2 border border-slate-350 dark:border-zinc-800 text-slate-700 dark:text-white font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-900 text-xs transition"
+                    className="px-4 py-2 border border-slate-300 dark:border-zinc-800 text-slate-700 dark:text-white font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-900 text-xs transition"
                   >
                     Cancel
                   </button>

@@ -13,8 +13,14 @@ export const calculateDetailedHealthScore = async (
   kpiScore: number;
   teamScore: number;
 }> => {
+  const [tasks, milestones, ideas, startup] = await Promise.all([
+    Task.find({ startupId }),
+    Milestone.find({ startupId }),
+    Idea.find({ startupId }),
+    Startup.findById(startupId),
+  ]);
+
   // 1. Task Completion (30%)
-  const tasks = await Task.find({ startupId });
   let taskScore = 100;
   if (tasks.length > 0) {
     const completedTasks = tasks.filter((t) => t.status === 'DONE').length;
@@ -22,13 +28,12 @@ export const calculateDetailedHealthScore = async (
   }
 
   // 2. Milestone Progress (25%)
-  const milestones = await Milestone.find({ startupId });
   let milestoneScore = 100;
   if (milestones.length > 0) {
     let totalProgress = 0;
     await Promise.all(
       milestones.map(async (m) => {
-        const mTasks = await Task.find({ milestoneId: m._id });
+        const mTasks = await Task.find({ milestoneId: m._id, startupId });
         if (mTasks.length > 0) {
           const mCompleted = mTasks.filter((t) => t.status === 'DONE').length;
           totalProgress += (mCompleted / mTasks.length) * 100;
@@ -42,7 +47,6 @@ export const calculateDetailedHealthScore = async (
   }
 
   // 3. Idea Validation (20%)
-  const ideas = await Idea.find({ startupId });
   let ideaScore = 100;
   if (ideas.length > 0) {
     const validatedIdeas = ideas.filter((i) => i.status === 'VALIDATED').length;
@@ -50,7 +54,6 @@ export const calculateDetailedHealthScore = async (
   }
 
   // 4. KPI Profile Completion (15%)
-  const startup = await Startup.findById(startupId);
   let kpiScore = 30; // Base points for name + stage (since they are required)
   if (startup) {
     if (startup.tagline && startup.tagline.trim() !== '') kpiScore += 15;

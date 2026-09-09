@@ -151,4 +151,43 @@ describe('Task Controller Authorization & Error Handling (403 Forbidden)', () =>
       expect(res.status).toHaveBeenCalledWith(200);
     });
   });
+
+  describe('deleteTask', () => {
+    it('should throw 403 ForbiddenError if user has VIEWER role', async () => {
+      vi.mocked(Task.findById).mockResolvedValue({
+        _id: 'task-1',
+        startupId: 'startup-1',
+      } as any);
+      vi.mocked(StartupMember.findOne).mockResolvedValue({
+        userId: 'user-1',
+        startupId: 'startup-1',
+        role: 'VIEWER',
+      } as any);
+
+      const req = {
+        user: { userId: 'user-1', email: 'user@test.com' },
+        params: { id: 'task-1' },
+      } as unknown as AuthenticatedRequest;
+      const next = vi.fn();
+
+      await deleteTask(req, {} as any, next);
+
+      expect(next).toHaveBeenCalledWith(expect.any(ForbiddenError));
+      expect(Task.findByIdAndDelete).not.toHaveBeenCalled();
+    });
+
+    it('should throw NotFoundError if task does not exist', async () => {
+      vi.mocked(Task.findById).mockResolvedValue(null);
+
+      const req = {
+        user: { userId: 'user-1', email: 'user@test.com' },
+        params: { id: 'missing' },
+      } as unknown as AuthenticatedRequest;
+      const next = vi.fn();
+
+      await deleteTask(req, {} as any, next);
+
+      expect(next).toHaveBeenCalledWith(expect.any(NotFoundError));
+    });
+  });
 });

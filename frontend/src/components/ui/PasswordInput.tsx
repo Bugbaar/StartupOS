@@ -26,7 +26,7 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({ label, error, ...p
       <button
         type="button"
         onClick={togglePasswordVisibility}
-        className="absolute right-3 top-[34px] text-slate-400 hover:text-slate-650 dark:hover:text-slate-200 transition focus:outline-hidden"
+        className="absolute right-3 top-[34px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition focus:outline-none"
         aria-label={showPassword ? 'Hide password' : 'Show password'}
         aria-pressed={showPassword}
       >

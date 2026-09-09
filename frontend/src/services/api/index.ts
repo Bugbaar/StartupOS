@@ -43,6 +43,13 @@ apiClient.interceptors.response.use(
       code = 'NETWORK_ERROR';
     }
 
+    if (error.response?.status === 401) {
+      localStorage.removeItem('token');
+      if (typeof window !== 'undefined' && window.location.pathname.startsWith('/app')) {
+        window.location.replace('/login');
+      }
+    }
+
     return Promise.reject({
       message,
       code,

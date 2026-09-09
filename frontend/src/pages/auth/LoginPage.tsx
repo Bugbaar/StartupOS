@@ -54,12 +54,20 @@ export const LoginPage: React.FC = () => {
     });
   };
 
+  const hasGoogleClientId = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
+
   useEffect(() => {
+    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+    if (!clientId) {
+      console.warn('VITE_GOOGLE_CLIENT_ID is not set; Google sign-in is disabled.');
+      return;
+    }
+
     const initializeGoogle = () => {
       const client = (window as any).google;
       if (client) {
         client.accounts.id.initialize({
-          client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID || '1234567890-mockclientid.apps.googleusercontent.com',
+          client_id: clientId,
           callback: handleGoogleCredentialResponse,
         });
 
@@ -70,18 +78,26 @@ export const LoginPage: React.FC = () => {
             size: 'large',
             text: 'continue_with',
             shape: 'pill',
-            width: 250
+            width: 250,
           });
         }
       }
     };
 
-    initializeGoogle();
+    if ((window as any).google) {
+      initializeGoogle();
+      return;
+    }
 
+    let attempts = 0;
     const interval = setInterval(() => {
+      attempts += 1;
       if ((window as any).google) {
         initializeGoogle();
         clearInterval(interval);
+      } else if (attempts >= 20) {
+        clearInterval(interval);
+        console.warn('Google Identity Services script did not load.');
       }
     }, 500);
 
@@ -90,11 +106,9 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-zinc-950 flex flex-col justify-between py-8 px-4 transition-colors font-sans">
-
-
       {/* Main Container */}
       <main className="flex-1 flex items-center justify-center py-10">
-        <div className="bg-white dark:bg-black p-8 sm:p-12 max-w-md w-full border border-slate-200/60 dark:border-zinc-800 rounded-xl shadow-xs transition-colors">
+        <div className="bg-white dark:bg-black p-8 sm:p-12 max-w-md w-full border border-slate-200/60 dark:border-zinc-800 rounded-xl shadow-sm transition-colors">
           {/* Main Titles */}
           <div className="text-center mb-8">
             <h2 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
@@ -102,7 +116,7 @@ export const LoginPage: React.FC = () => {
             </h2>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
               Don't have an account?{' '}
-              <Link to="/register" className="font-semibold text-indigo-650 dark:text-indigo-400 hover:underline transition-all">
+              <Link to="/register" className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline transition-all">
                 Sign up
               </Link>
             </p>
@@ -110,7 +124,7 @@ export const LoginPage: React.FC = () => {
 
           {/* Error Message */}
           {error && (
-            <div className="mb-6 bg-rose-50/80 dark:bg-rose-950/30 border-l-4 border-rose-500 p-4 rounded-xl text-rose-800 dark:text-rose-350 text-xs space-y-2 border border-rose-100 dark:border-rose-950">
+            <div className="mb-6 bg-rose-50/80 dark:bg-rose-950/30 border-l-4 border-rose-500 p-4 rounded-xl text-rose-800 dark:text-rose-400 text-xs space-y-2 border border-rose-100 dark:border-rose-950">
               <div className="flex items-center space-x-1.5 font-bold">
                 <span className="text-sm font-semibold">✗</span>
                 <span>Login Failed</span>
@@ -163,32 +177,36 @@ export const LoginPage: React.FC = () => {
             <Button
               type="submit"
               isLoading={isLoading}
-              className="w-full rounded-full py-3 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-black dark:hover:bg-slate-105 font-bold tracking-wide transition shadow-sm text-sm"
+              className="w-full rounded-full py-3 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-black dark:hover:bg-slate-100 font-bold tracking-wide transition shadow-sm text-sm"
             >
               Sign In
             </Button>
           </form>
 
           {/* Social separator */}
-          <div className="relative my-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-100 dark:border-zinc-850"></div>
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-white dark:bg-black px-4 text-slate-400 font-bold tracking-wider">OR</span>
-            </div>
-          </div>
-
-          {/* Social Login buttons */}
-          <div className="flex justify-center flex-col items-center space-y-4">
-            <div id="google-signin-btn"></div>
-            {socialLoading && (
-              <div className="flex items-center space-x-2 text-xs font-semibold text-slate-500">
-                <LoaderIcon />
-                <span>Authenticating Google session...</span>
+          {hasGoogleClientId && (
+            <>
+              <div className="relative my-6">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-slate-100 dark:border-zinc-800"></div>
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-white dark:bg-black px-4 text-slate-400 font-bold tracking-wider">OR</span>
+                </div>
               </div>
-            )}
-          </div>
+
+              {/* Social Login buttons */}
+              <div className="flex justify-center flex-col items-center space-y-4">
+                <div id="google-signin-btn"></div>
+                {socialLoading && (
+                  <div className="flex items-center space-x-2 text-xs font-semibold text-slate-500">
+                    <LoaderIcon />
+                    <span>Authenticating Google session...</span>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
 
         </div>
       </main>

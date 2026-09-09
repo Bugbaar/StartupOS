@@ -1,5 +1,30 @@
 import { BadRequestError } from '../utils/errors';
 
+export const parseLocalDate = (dateVal: any): Date | null => {
+  if (!dateVal) return null;
+  if (dateVal instanceof Date) {
+    return isNaN(dateVal.getTime()) ? null : dateVal;
+  }
+  if (typeof dateVal === 'string') {
+    const trimmed = dateVal.trim();
+    if (!trimmed) return null;
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+    if (match) {
+      const year = parseInt(match[1], 10);
+      const month = parseInt(match[2], 10) - 1;
+      const day = parseInt(match[3], 10);
+      const d = new Date(year, month, day);
+      if (d.getFullYear() === year && d.getMonth() === month && d.getDate() === day) {
+        return d;
+      }
+      return null;
+    }
+    const parsed = new Date(trimmed);
+    return isNaN(parsed.getTime()) ? null : parsed;
+  }
+  return null;
+};
+
 export const validateCreateTaskInput = (body: any) => {
   const { title, dueDate } = body;
   const errors: any[] = [];
@@ -9,11 +34,15 @@ export const validateCreateTaskInput = (body: any) => {
   }
 
   if (dueDate) {
-    const date = new Date(dueDate);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    if (date < today) {
-      errors.push({ field: 'dueDate', message: 'Due date cannot be in the past' });
+    const date = parseLocalDate(dueDate);
+    if (!date) {
+      errors.push({ field: 'dueDate', message: 'Invalid due date format' });
+    } else {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      if (date < today) {
+        errors.push({ field: 'dueDate', message: 'Due date cannot be in the past' });
+      }
     }
   }
 
@@ -41,11 +70,15 @@ export const validateUpdateTaskInput = (body: any) => {
   }
 
   if (dueDate) {
-    const date = new Date(dueDate);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    if (date < today) {
-      errors.push({ field: 'dueDate', message: 'Due date cannot be in the past' });
+    const date = parseLocalDate(dueDate);
+    if (!date) {
+      errors.push({ field: 'dueDate', message: 'Invalid due date format' });
+    } else {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      if (date < today) {
+        errors.push({ field: 'dueDate', message: 'Due date cannot be in the past' });
+      }
     }
   }
 

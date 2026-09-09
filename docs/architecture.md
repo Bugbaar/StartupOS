@@ -8,7 +8,7 @@ This document describes the technical architecture, software models, authenticat
 
 Every user action on the client flows through a structured, multi-layered pipeline:
 
-```
+```text
     [Frontend (React + Redux)]
                 │
                 ▼ (HTTP REST Calls via Centralized Axios Client)
@@ -66,7 +66,7 @@ Every user action on the client flows through a structured, multi-layered pipeli
 
 The database utilizes relational references (MongoDB ObjectIDs) mapped through Mongoose schemas:
 
-```
+```text
       [User] ──(1)
         │
        (Many)
@@ -91,14 +91,14 @@ The database utilizes relational references (MongoDB ObjectIDs) mapped through M
 ---
 
 ## 4. Startup Health Score Calculation
-Startup health is dynamically calculated inside [`startupHealthService.ts`](file:///c:/Users/uditp/StartupOS/backend/src/services/startupHealthService.ts) using the following weighted dimensions:
+Startup health is dynamically calculated inside [`startupHealthService.ts`](../backend/src/services/startupHealthService.ts) using the following weighted dimensions:
 
 $$\text{Health Score} = (\text{Task Completion} \times 30\%) + (\text{Milestone Progress} \times 25\%) + (\text{Idea Validation} \times 20\%) + (\text{KPI Score} \times 15\%) + (\text{Team Activity} \times 10\%)$$
 
 * **Task Completion (30%)**: Calculates completed tasks divided by total tasks.
 * **Milestone Progress (25%)**: Aggregates and averages the progress of all milestones (progress derived from linked tasks: `completed / total * 100`).
 * **Idea Validation (20%)**: Calculates validated ideas divided by total ideas in the Idea Lab.
-* **KPI Score (15%)**: Assesses profile completion points in the workspace settings (rewarding 3% for each completed field: website, tagline, description, industry, and team size).
+* **KPI Score (15%)**: Assesses profile completion points in the workspace settings (30 base points upon workspace creation, +15 for tagline, +15 for description, +15 for industry, +15 for website, and +10 for team size, totaling up to a 100-point raw score).
 * **Team Activity (10%)**: Baseline activity metrics.
 * **Graceful Fallbacks**: If there are 0 tasks, milestones, or ideas, the service falls back to a perfect score (100) for that category rather than displaying `NaN` or a zero score.
 

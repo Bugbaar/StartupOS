@@ -82,11 +82,33 @@ export const validateIdea = (title: string, description: string): { title: Valid
   return { title: titleResult, description: descResult };
 };
 
+export const parseLocalDateString = (dateStr: string): Date | null => {
+  if (!dateStr || typeof dateStr !== 'string') return null;
+  const trimmed = dateStr.trim();
+  if (!trimmed) return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  if (match) {
+    const year = parseInt(match[1], 10);
+    const month = parseInt(match[2], 10) - 1;
+    const day = parseInt(match[3], 10);
+    const d = new Date(year, month, day);
+    if (d.getFullYear() === year && d.getMonth() === month && d.getDate() === day) {
+      return d;
+    }
+    return null;
+  }
+  const parsed = new Date(trimmed);
+  return isNaN(parsed.getTime()) ? null : parsed;
+};
+
 export const validateTaskDueDate = (dateStr: string): ValidationResult => {
   if (!dateStr) {
     return { isValid: true, message: '' }; // Optional
   }
-  const date = new Date(dateStr);
+  const date = parseLocalDateString(dateStr);
+  if (!date) {
+    return { isValid: false, message: 'Invalid due date format' };
+  }
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
@@ -100,11 +122,17 @@ export const validateRoadmapDates = (startDateStr: string, dueDateStr: string): 
   if (!dueDateStr) {
     return { isValid: false, message: 'Due date is required' };
   }
+  const due = parseLocalDateString(dueDateStr);
+  if (!due) {
+    return { isValid: false, message: 'Invalid due date format' };
+  }
   if (!startDateStr) {
     return { isValid: true, message: '' };
   }
-  const start = new Date(startDateStr);
-  const due = new Date(dueDateStr);
+  const start = parseLocalDateString(startDateStr);
+  if (!start) {
+    return { isValid: false, message: 'Invalid start date format' };
+  }
 
   if (start > due) {
     return { isValid: false, message: 'Start date cannot be after the due date' };

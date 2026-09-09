@@ -154,8 +154,16 @@ const authSlice = createSlice({
     });
     builder.addCase(checkAuth.fulfilled, (state, action: PayloadAction<any>) => {
       state.isLoading = false;
-      state.isAuthenticated = true;
-      state.user = action.payload.user;
+      const user = action.payload?.user || (action.payload?.email ? action.payload : null);
+      if (user) {
+        state.isAuthenticated = true;
+        state.user = user;
+      } else {
+        state.isAuthenticated = false;
+        state.user = null;
+        state.token = null;
+        localStorage.removeItem('token');
+      }
     });
     builder.addCase(checkAuth.rejected, (state) => {
       state.isLoading = false;

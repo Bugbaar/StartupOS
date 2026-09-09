@@ -74,21 +74,32 @@ export const getMilestones = async (
 
     const milestones = await Milestone.find({ startupId }).sort({ dueDate: 1 });
 
-    // Compute progress for each milestone on the fly
-    const computedMilestones = await Promise.all(
-      milestones.map(async (m) => {
-        const linkedTasks = await Task.find({ milestoneId: m._id });
-        const total = linkedTasks.length;
-        const completed = linkedTasks.filter((t) => t.status === 'DONE').length;
-        const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
+    // Compute progress for each milestone in a single aggregated query
+    const milestoneIds = milestones.map((m) => m._id);
+    const taskCounts = await Task.aggregate<{ _id: any; total: number; completed: number }>([
+      { $match: { milestoneId: { $in: milestoneIds }, startupId } },
+      {
+        $group: {
+          _id: '$milestoneId',
+          total: { $sum: 1 },
+          completed: {
+            $sum: { $cond: [{ $eq: ['$status', 'DONE'] }, 1, 0] },
+          },
+        },
+      },
+    ]);
 
-        return {
-          ...m.toJSON(),
-          progress,
-          tasks: { total, completed },
-        };
-      })
-    );
+    const countsMap = new Map(taskCounts.map((tc) => [tc._id.toString(), tc]));
+    const computedMilestones = milestones.map((m) => {
+      const count = countsMap.get(m._id.toString()) || { total: 0, completed: 0 };
+      const progress = count.total > 0 ? Math.round((count.completed / count.total) * 100) : 0;
+
+      return {
+        ...m.toJSON(),
+        progress,
+        tasks: { total: count.total, completed: count.completed },
+      };
+    });
 
     res.status(200).json({
       success: true,
@@ -126,7 +137,7 @@ export const getMilestone = async (
     }
 
     // Compute progress
-    const linkedTasks = await Task.find({ milestoneId: milestone._id });
+    const linkedTasks = await Task.find({ milestoneId: milestone._id, startupId: milestone.startupId });
     const total = linkedTasks.length;
     const completed = linkedTasks.filter((t) => t.status === 'DONE').length;
     const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
@@ -170,8 +181,16 @@ export const updateMilestone = async (
       throw new ForbiddenError('You do not have permission to update milestones in this workspace');
     }
 
-    validateUpdateMilestoneInput(req.body);
     const { title, description, status, startDate, dueDate } = req.body;
+
+    // Validate merged persisted dates with updated fields
+    const mergedStartDate = startDate !== undefined ? startDate : milestone.startDate;
+    const mergedDueDate = dueDate !== undefined ? dueDate : milestone.dueDate;
+    validateUpdateMilestoneInput({
+      ...req.body,
+      startDate: mergedStartDate,
+      dueDate: mergedDueDate,
+    });
 
     const updateFields: Record<string, any> = {};
     if (title !== undefined) updateFields.title = title;
@@ -186,8 +205,12 @@ export const updateMilestone = async (
       { new: true, runValidators: true }
     );
 
+    if (!updatedMilestone) {
+      throw new NotFoundError('Milestone not found');
+    }
+
     // Compute progress for response
-    const linkedTasks = await Task.find({ milestoneId: id });
+    const linkedTasks = await Task.find({ milestoneId: id, startupId: milestone.startupId });
     const total = linkedTasks.length;
     const completed = linkedTasks.filter((t) => t.status === 'DONE').length;
     const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
@@ -196,7 +219,7 @@ export const updateMilestone = async (
       success: true,
       data: {
         milestone: {
-          ...updatedMilestone?.toJSON(),
+          ...updatedMilestone.toJSON(),
           progress: progress > 100 ? 100 : progress,
           tasks: { total, completed },
         },
@@ -231,10 +254,10 @@ export const deleteMilestone = async (
       throw new ForbiddenError('You do not have permission to delete milestones in this workspace');
     }
 
-    await Milestone.findByIdAndDelete(id);
-
-    // Unlink tasks connected to this milestone to prevent orphans!
+    // Unlink tasks connected to this milestone first before deleting to prevent orphan records!
     await Task.updateMany({ milestoneId: id }, { $unset: { milestoneId: '' } });
+
+    await Milestone.findByIdAndDelete(id);
 
     res.status(200).json({
       success: true,

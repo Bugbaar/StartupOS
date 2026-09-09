@@ -55,17 +55,18 @@ Follow these instructions to run the **StartupOS** services locally.
 
 ---
 
-## 3. Run Automated Tests
+## 3. Run Automated Tests and Validation
 
-StartupOS uses Vitest for testing both backend endpoints and frontend slices:
+StartupOS uses Vitest for backend testing, Oxlint for frontend linting, and TypeScript for compile-time validation:
 
 - **Backend Tests:**
   ```bash
   cd backend
   npm run test
   ```
-- **Frontend Tests:**
+- **Frontend Validation & Build:**
   ```bash
   cd frontend
-  npm run test
+  npm run lint
+  npm run build
   ```

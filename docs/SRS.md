@@ -80,7 +80,7 @@ It replaces separate tools for ideas, tasks, roadmaps, and progress with one con
 
 ## 6. High-Level Architecture
 
-```
+```text
 StartupOS
    │
    ├── Frontend (React + TS + Redux Toolkit + Axios)
@@ -94,7 +94,7 @@ StartupOS
 
 ## 7. Repository Structure
 
-```
+```text
 StartupOS/
 ├── frontend/
 │   ├── public/
@@ -175,7 +175,7 @@ Use status colors only when they carry meaning.
 
 ## 9. Navigation & Routes
 
-```
+```text
 /login
 /register
 /app
@@ -212,7 +212,7 @@ Use status colors only when they carry meaning.
 
 ## 11. Domain Model
 
-```
+```text
 User
  └── StartupMember
         └── Startup
@@ -246,14 +246,14 @@ Standard response shape:
 ```
 
 **Auth**
-```
+```http
 POST /api/v1/auth/register
 POST /api/v1/auth/login
 GET  /api/v1/auth/me
 ```
 
 **Startups**
-```
+```http
 POST   /api/v1/startups
 GET    /api/v1/startups
 GET    /api/v1/startups/:id
@@ -262,7 +262,7 @@ DELETE /api/v1/startups/:id
 ```
 
 **Ideas**
-```
+```http
 POST   /api/v1/startups/:startupId/ideas
 GET    /api/v1/startups/:startupId/ideas
 GET    /api/v1/ideas/:id
@@ -271,7 +271,7 @@ DELETE /api/v1/ideas/:id
 ```
 
 **Tasks**
-```
+```http
 POST   /api/v1/startups/:startupId/tasks
 GET    /api/v1/startups/:startupId/tasks
 GET    /api/v1/tasks/:id
@@ -280,7 +280,7 @@ DELETE /api/v1/tasks/:id
 ```
 
 **Milestones**
-```
+```http
 POST   /api/v1/startups/:startupId/milestones
 GET    /api/v1/startups/:startupId/milestones
 GET    /api/v1/milestones/:id
@@ -289,7 +289,7 @@ DELETE /api/v1/milestones/:id
 ```
 
 **Dashboard (aggregated)**
-```
+```http
 GET /api/v1/startups/:startupId/dashboard
 ```
 ```json
@@ -312,7 +312,7 @@ All values calculated server-side from real DB records — never hardcoded.
 
 Implemented as a dedicated backend service (`startupHealthService.ts`), documented in `docs/architecture.md`.
 
-```
+```text
 Health Score =
     Task Completion Score      × 30%
   + Milestone Progress Score   × 25%
@@ -324,7 +324,9 @@ Health Score =
 - Task Completion = completed tasks / total tasks × 100
 - Idea Validation = validated ideas / total ideas × 100
 - Milestone Score = completed milestone progress
-- For dimensions not implemented in MVP (KPI, team activity), define an explicit, documented fallback strategy — never fake a misleading number.
+- KPI/Growth Score = profile completion score (30 base points upon workspace creation, +15 for tagline, +15 for description, +15 for industry, +15 for website, and +10 for team size, totaling up to a 100-point raw score, contributing 15% to total health score)
+- Team Activity Score = team activity metric (100 baseline in MVP)
+- Graceful fallbacks: If there are 0 tasks, milestones, or ideas, the service defaults to 100 for that category.
 
 **Bands:** 0–39 Critical · 40–59 Needs Attention · 60–79 Good · 80–100 Excellent
 
@@ -377,7 +379,7 @@ Dark mode: post-MVP, token-driven if added.
 
 **Env vars:**
 
-```
+```bash
 # backend
 PORT=5000
 MONGO_URI=

@@ -25,7 +25,7 @@ export const FormInput: React.FC<FormInputProps> = ({
       >
         {label}
       </label>
-      <div className="relative rounded-lg shadow-xs">
+      <div className="relative rounded-lg shadow-sm">
         {icon && (
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
             {icon}
@@ -35,7 +35,7 @@ export const FormInput: React.FC<FormInputProps> = ({
           id={inputId}
           aria-invalid={!!error}
           aria-describedby={error ? `${inputId}-error` : undefined}
-          className={`block w-full py-2.5 px-3 border rounded-lg text-sm bg-white dark:bg-black text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:border-transparent transition-all ${
+          className={`block w-full py-2.5 px-3 border rounded-lg text-sm bg-white dark:bg-black text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:border-transparent transition-all ${
             icon ? 'pl-10' : ''
           } ${
             error

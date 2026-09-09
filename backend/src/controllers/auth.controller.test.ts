@@ -330,6 +330,10 @@ describe('Auth Controller Tests & Error Handling', () => {
 
       await googleAuth(req, res, next);
 
+      expect(mockVerifyIdToken).toHaveBeenCalledWith({
+        idToken: 'valid-google-token',
+        audience: 'test-google-client-id',
+      });
       expect(res.status).toHaveBeenCalledWith(200);
       expect(res.json).toHaveBeenCalledWith(
         expect.objectContaining({

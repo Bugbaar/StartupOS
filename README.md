@@ -28,15 +28,15 @@ StartupOS MVP is a centralized company management workspace. It connects raw pro
 ### Branded Flat Logo
 ![StartupOS Flat Logo](./docs/screenshots/logo.jpg)
 
-*(Walkthrough session recordings and UI screenshots are detailed in the [walkthrough guide](./walkthrough.md))*
+*(Architecture specifications and user workflows are detailed in the [Architecture Guide](./docs/architecture.md))*
 
 ---
 
 ## 🏗 Architecture
 Refer to the complete technical document inside [docs/architecture.md](./docs/architecture.md) for details on request lifecycles, database schemas, authorization guards, and custom Express error class handlers.
 
-```
-[Web Client (Vite + React)] ──(Axios HTTPS)──► [API Layer (Express Routes)] ──► [Controllers] ──► [Services] ──► [Mongoose Models] ──► [MongoDB Atlas]
+```text
+[Web Client (Vite + React)] ──(Axios HTTP / HTTPS)──► [API Layer (Express Routes)] ──► [Controllers] ──► [Services] ──► [Mongoose Models] ──► [MongoDB Atlas]
 ```
 
 ---
@@ -72,11 +72,10 @@ npm run dev
 ```
 
 ### Database Seeding
-A seed script engine is available to populate local cluster environments with realistic mock workspaces, tasks, milestones, and ideas:
+A seed script engine is available to populate local cluster environments with realistic mock workspaces, tasks, milestones, and ideas. Run this in a **separate terminal window** while your development server is running:
 ```bash
 cd backend
-npm run dev
-npx ts-node-dev --transpile-only src/scripts/seed.ts
+npm run seed
 ```
 
 ---
